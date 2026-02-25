@@ -1,6 +1,6 @@
 from PyQt6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
-    QPushButton, QStackedWidget, QLabel, QFrame
+    QPushButton, QStackedWidget, QLabel, QFrame, QApplication
 )
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QFont
@@ -9,6 +9,7 @@ from .voluntarios_view import VoluntariosView
 from .escalas_view import EscalasView
 from .presencas_view import PresencasView
 from .relatorios_view import RelatoriosView
+from . import theme
 
 
 class MainWindow(QMainWindow):
@@ -16,6 +17,7 @@ class MainWindow(QMainWindow):
 
     def __init__(self):
         super().__init__()
+        self.dark_mode = False
         self.setWindowTitle("Sistema de Gestão de Escalas - Igreja Sara Ilha")
         self.setMinimumSize(1200, 700)
 
@@ -51,73 +53,40 @@ class MainWindow(QMainWindow):
         self.content_stack.setCurrentIndex(0)
         self.buttons[0].setChecked(True)
 
+        # Aplicar tema inicial
+        self._aplicar_tema()
+
     def _criar_sidebar(self):
         """Cria o menu lateral."""
-        sidebar = QFrame()
-        sidebar.setFixedWidth(220)
-        sidebar.setStyleSheet("""
-            QFrame {
-                background-color: #2c3e50;
-            }
-            QPushButton {
-                background-color: transparent;
-                color: white;
-                border: none;
-                padding: 15px 20px;
-                text-align: left;
-                font-size: 14px;
-            }
-            QPushButton:hover {
-                background-color: #34495e;
-            }
-            QPushButton:checked {
-                background-color: #3498db;
-            }
-        """)
+        self.sidebar = QFrame()
+        self.sidebar.setFixedWidth(220)
 
-        layout = QVBoxLayout(sidebar)
+        layout = QVBoxLayout(self.sidebar)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
 
         # Cabeçalho
-        header = QLabel("Ordem Interna")
-        header.setStyleSheet("""
-            QLabel {
-                color: white;
-                font-size: 18px;
-                font-weight: bold;
-                padding: 20px;
-                background-color: #1a252f;
-            }
-        """)
-        header.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(header)
+        self.header_label = QLabel("Ordem Interna")
+        self.header_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(self.header_label)
 
         # Subtítulo
-        subtitle = QLabel("Igreja Sara Ilha")
-        subtitle.setStyleSheet("""
-            QLabel {
-                color: #bdc3c7;
-                font-size: 12px;
-                padding: 5px 20px 15px 20px;
-                background-color: #1a252f;
-            }
-        """)
-        subtitle.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(subtitle)
+        self.subtitle_label = QLabel("Igreja Sara Ilha")
+        self.subtitle_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(self.subtitle_label)
 
         # Botões de navegação
         self.buttons = []
 
         menu_items = [
-            ("Voluntários", 0),
-            ("Escalas", 1),
-            ("Presença", 2),
-            ("Relatórios", 3),
+            ("  Voluntários", 0),
+            ("  Escalas", 1),
+            ("  Presença", 2),
+            ("  Relatórios", 3),
         ]
 
         for text, index in menu_items:
-            btn = QPushButton(f"  {text}")
+            btn = QPushButton(text)
             btn.setCheckable(True)
             btn.clicked.connect(lambda checked, idx=index: self._navegar(idx))
             layout.addWidget(btn)
@@ -125,19 +94,39 @@ class MainWindow(QMainWindow):
 
         layout.addStretch()
 
-        # Rodapé com versão
-        version = QLabel("v1.0.0")
-        version.setStyleSheet("""
-            QLabel {
-                color: #7f8c8d;
-                font-size: 10px;
-                padding: 10px;
-            }
-        """)
-        version.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(version)
+        # Botão de alternância de tema
+        self.btn_tema = QPushButton("Modo Escuro")
+        self.btn_tema.clicked.connect(self._alternar_tema)
+        layout.addWidget(self.btn_tema)
 
-        return sidebar
+        # Rodapé com versão
+        self.version_label = QLabel("v1.0.0")
+        self.version_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(self.version_label)
+
+        return self.sidebar
+
+    def _aplicar_tema(self):
+        """Aplica o tema atual (claro ou escuro)."""
+        theme.set_dark_mode(self.dark_mode)
+
+        app = QApplication.instance()
+        app.setStyleSheet(theme.get_global_stylesheet(self.dark_mode))
+
+        # Atualizar sidebar
+        self.sidebar.setStyleSheet(theme.get_sidebar_stylesheet(self.dark_mode))
+        self.header_label.setStyleSheet(theme.get_header_stylesheet(self.dark_mode))
+        self.subtitle_label.setStyleSheet(theme.get_subtitle_stylesheet(self.dark_mode))
+        self.version_label.setStyleSheet(theme.get_version_stylesheet(self.dark_mode))
+        self.btn_tema.setStyleSheet(theme.get_toggle_stylesheet(self.dark_mode))
+
+        # Atualizar texto do botão
+        self.btn_tema.setText("Modo Claro" if self.dark_mode else "Modo Escuro")
+
+    def _alternar_tema(self):
+        """Alterna entre modo claro e escuro."""
+        self.dark_mode = not self.dark_mode
+        self._aplicar_tema()
 
     def _navegar(self, index):
         """Navega para uma view específica."""

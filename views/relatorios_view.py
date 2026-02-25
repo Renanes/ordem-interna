@@ -70,7 +70,7 @@ class RelatoriosView(QWidget):
 
         # Resumo
         self.resumo_label = QLabel("")
-        self.resumo_label.setStyleSheet("color: #7f8c8d; font-style: italic;")
+        self.resumo_label.setProperty("cssClass", "info-label")
         filtro_layout.addWidget(self.resumo_label)
 
         layout.addWidget(filtro_group)

@@ -52,7 +52,7 @@ class PresencasView(QWidget):
         selecao_layout.addStretch()
 
         self.info_label = QLabel("")
-        self.info_label.setStyleSheet("color: #7f8c8d; font-style: italic;")
+        self.info_label.setProperty("cssClass", "info-label")
         selecao_layout.addWidget(self.info_label)
 
         layout.addWidget(selecao_group)
@@ -171,14 +171,7 @@ class PresencasView(QWidget):
         # Criar linha para cada voluntário
         for atrib in atribuicoes:
             frame = QFrame()
-            frame.setStyleSheet("""
-                QFrame {
-                    background-color: #f8f9fa;
-                    border-radius: 5px;
-                    padding: 5px;
-                    margin: 2px;
-                }
-            """)
+            frame.setProperty("cssClass", "presenca-frame")
             row_layout = QHBoxLayout(frame)
 
             # Checkbox de presença

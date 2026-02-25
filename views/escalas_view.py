@@ -70,7 +70,7 @@ class EscalasView(QWidget):
 
         # Info da escala
         self.info_label = QLabel("")
-        self.info_label.setStyleSheet("color: #7f8c8d; font-style: italic;")
+        self.info_label.setProperty("cssClass", "info-label")
         data_layout.addWidget(self.info_label)
 
         layout.addWidget(data_group)
